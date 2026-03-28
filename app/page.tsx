@@ -1,65 +1,94 @@
-import Image from "next/image";
+'use client';
+
+import dynamic from 'next/dynamic';
+import { CityProvider } from '@/context/CityContext';
+import { CinematicOverlay, TopHUD, BottomHUD, StatsHUD, CoordinatesHUD } from '@/components/ui/HUD';
+import { GameMiniMap } from '@/components/ui/GameMiniMap';
+import { GuidedTourOverlay } from '@/components/ui/GuidedTour';
+import { DayNightTransition } from '@/components/ui/DayNightTransition';
+import { BuildingInterior } from '@/components/ui/BuildingInterior';
+
+const CityCanvas = dynamic(() => import('@/components/CityCanvas'), {
+  ssr: false,
+  loading: () => (
+    <div style={{
+      position: 'fixed', inset: 0,
+      background: 'radial-gradient(ellipse at center, #050a1a 0%, #020408 100%)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      flexDirection: 'column', gap: 24,
+    }}>
+      <div style={{
+        width: 80, height: 80, position: 'relative',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+      }}>
+        <div style={{
+          position: 'absolute', inset: 0,
+          border: '2px solid rgba(0,212,255,0.1)',
+          borderTop: '2px solid #00d4ff',
+          borderRadius: '50%',
+          animation: 'rotate-slow 1.5s linear infinite',
+        }} />
+        <div style={{
+          position: 'absolute', inset: 8,
+          border: '2px solid rgba(123,47,255,0.1)',
+          borderBottom: '2px solid #7b2fff',
+          borderRadius: '50%',
+          animation: 'rotate-slow 2s linear infinite reverse',
+        }} />
+        <div style={{
+          width: 12, height: 12,
+          background: '#00d4ff', borderRadius: '50%',
+          boxShadow: '0 0 20px #00d4ff, 0 0 40px rgba(0,212,255,0.4)',
+          animation: 'pulse-glow 1.5s ease-in-out infinite',
+        }} />
+      </div>
+      <div style={{
+        fontFamily: 'Orbitron, monospace',
+        color: '#00d4ff', fontSize: '0.65rem',
+        letterSpacing: '0.25em',
+        textShadow: '0 0 10px #00d4ff',
+      }}>
+        LOADING METROPOLIS
+      </div>
+      <div style={{
+        fontFamily: 'JetBrains Mono, monospace',
+        color: 'rgba(0,212,255,0.3)', fontSize: '0.5rem',
+        letterSpacing: '0.1em',
+      }}>
+        INITIALIZING 3D ENVIRONMENT...
+      </div>
+    </div>
+  ),
+});
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <CityProvider>
+      {/* 3D Scene */}
+      <div style={{ position: 'fixed', inset: 0, background: '#020408' }}>
+        <CityCanvas />
+      </div>
+
+      {/* Cinematic intro overlay */}
+      <CinematicOverlay />
+
+      {/* Day/Night transition */}
+      <DayNightTransition />
+
+      {/* HUD elements */}
+      <TopHUD />
+      <StatsHUD />
+      <BottomHUD />
+      <CoordinatesHUD />
+
+      {/* Guided tour overlay */}
+      <GuidedTourOverlay />
+
+      {/* Game-style minimap */}
+      <GameMiniMap />
+
+      {/* Building interior panels (Phase 3) */}
+      <BuildingInterior />
+    </CityProvider>
   );
 }
